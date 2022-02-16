@@ -532,7 +532,6 @@ class SaleOrderImport(models.TransientModel):
                             )
                         )
                         write_vals["price_unit"] = new_price_unit
-                # TODO use to update the packaging
                 write_vals.update(self._prepare_update_order_line_vals(cdict))
             if write_vals:
                 oline.write(write_vals)
@@ -570,6 +569,7 @@ class SaleOrderImport(models.TransientModel):
         return True
 
     def _prepare_update_order_line_vals(self, change_dict):
+        # Allows other module to update some fields on the line
         return {}
 
     def update_order_button(self):

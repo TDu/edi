@@ -6,7 +6,7 @@
     "version": "14.0.1.0.0",
     "category": "Sales Management",
     "license": "AGPL-3",
-    "summary": "Import the packaging and quantity on the sale order line",
+    "summary": "Import the packaging on the sale order line",
     "author": "Camptocamp SA,Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/edi",
     "depends": [
