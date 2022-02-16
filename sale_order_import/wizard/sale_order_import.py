@@ -457,23 +457,6 @@ class SaleOrderImport(models.TransientModel):
         return vals
 
     @api.model
-    def _prepare_exisiting_line_to_compare(self, order_line):
-        qty_prec = self.env["decimal.precision"].precision_get("Product UoS")
-        # compute price unit without tax
-        price_unit = 0.0
-        if not float_is_zero(order_line.product_uom_qty, precision_digits=qty_prec):
-            qty = float(order_line.product_uom_qty)
-            price_unit = order_line.price_subtotal / qty
-        return {
-            "product": order_line.product_id or False,
-            "name": order_line.name,
-            "qty": order_line.product_uom_qty,
-            "uom": order_line.product_uom,
-            "line": order_line,
-            "price_unit": price_unit,
-        }
-
-    @api.model
     def update_order_lines(self, parsed_order, order, price_source):
         chatter = parsed_order["chatter_msg"]
         solo = self.env["sale.order.line"]
@@ -483,7 +466,21 @@ class SaleOrderImport(models.TransientModel):
         price_prec = dpo.precision_get("Product Price")
         existing_lines = []
         for oline in order.order_line:
-            existing_lines.append(self._prepare_exisiting_line_to_compare(oline))
+            # compute price unit without tax
+            price_unit = 0.0
+            if not float_is_zero(oline.product_uom_qty, precision_digits=qty_prec):
+                qty = float(oline.product_uom_qty)
+                price_unit = oline.price_subtotal / qty
+            existing_lines.append(
+                {
+                    "product": oline.product_id or False,
+                    "name": oline.name,
+                    "qty": oline.product_uom_qty,
+                    "uom": oline.product_uom,
+                    "line": oline,
+                    "price_unit": price_unit,
+                }
+            )
         compare_res = bdio.compare_lines(
             existing_lines,
             parsed_order["lines"],

@@ -25,15 +25,6 @@ class SaleOrderImport(models.TransientModel):
                 vals["product_packaging_qty"] = import_line["qty"]
         return vals
 
-    def _prepare_exisiting_line_to_compare(self, order_line):
-        vals = super()._prepare_exisiting_line_to_compare(order_line)
-        if order_line.product_packaging:
-            # vals["product_packaging"] = order_line.product_packaging.id
-            # Not needed ?
-            # vals["qty"] = order_line.product_packaging_qty
-            pass
-        return vals
-
     def _prepare_update_order_line_vals(self, change_dict):
         vals = super()._prepare_update_order_line_vals(change_dict)
         if "packaging" in change_dict:
