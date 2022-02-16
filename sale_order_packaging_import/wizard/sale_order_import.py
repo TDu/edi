@@ -34,11 +34,8 @@ class SaleOrderImport(models.TransientModel):
             pass
         return vals
 
-    @api.model
-    def _update_order_line_qty(self, oline, changes_dict):
-        # TODO improve chatter message
-        super()._update_order_line_qty(oline, changes_dict)
-        # TODO product_pakcaging should be in changes_dict if needed
-        # if oline.product_packaging:
-        #     vals["product_uom_qty"] = 0
-        return {"product_uom_qty": changes_dict["qty"][1]}
+    def _prepare_update_order_line_vals(self, change_dict):
+        vals = super()._prepare_update_order_line_vals(change_dict)
+        if "packaging" in change_dict:
+            vals.update({"product_packaging": change_dict["packaging"][1]})
+        return vals

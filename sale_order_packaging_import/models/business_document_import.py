@@ -13,20 +13,22 @@ class BusinessDocumentImport(models.AbstractModel):
         values = super()._prepare_order_line_update_values(
             existing_line, iline, qty_precision, price_precision
         )
+        product = existing_line.get("product")
+        packaging = None
         packaging_code = iline["product"].get("barcode")
+        oline = existing_line.get("line")
         if packaging_code:
-            product = existing_line.get("product")
-            if product:
-                packaging = product.packaging_ids.filtered(
-                    lambda pack: pack.barcode == packaging_code
-                )
-                if packaging:
-                    oline = existing_line.get("line")
-                    # values["product_packaging"] = packaging.id
-                    # values["product_packaging_qty"] = [
-                    # oline.product_packaging_qty, iline["qty"]]
-                    values["qty"] = [
-                        oline.product_uom_qty,
-                        packaging.qty * iline["qty"],
-                    ]
+            packaging = product.packaging_ids.filtered(
+                lambda pack: pack.barcode == packaging_code
+            )
+            if packaging:
+                qty = packaging.qty * iline["qty"]
+                if qty != oline.product_uom_qty:
+                    values["qty"] = [oline.product_uom_qty, qty]
+                elif "qty" in values.keys():
+                    values.pop("qty")
+        if packaging and packaging != oline.product_packaging:
+            values["packaging"] = [oline.product_packaging.id, packaging.id]
+        elif not packaging and oline.product_packaging:
+            values["packaging"] = [oline.product_packaging.id, False]
         return values
