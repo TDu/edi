@@ -4,7 +4,7 @@
 
 {
     "name": "Account Invoice Import",
-    "version": "16.0.2.0.0",
+    "version": "18.0.1.0.0",
     "category": "Accounting & Finance",
     "license": "AGPL-3",
     "summary": "Import supplier invoices/refunds as PDF or XML files",
@@ -15,6 +15,7 @@
         "account",
         "base_iban",
         "base_business_document_import",
+        "pdf_xml_attachment",
     ],
     "data": [
         "security/ir.model.access.csv",

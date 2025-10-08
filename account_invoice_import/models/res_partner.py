@@ -18,7 +18,9 @@ class ResPartner(models.Model):
         "account.account",
         company_dependent=True,
         string="Default Expense Account",
-        domain="[('deprecated', '=', False), ('company_id', '=', current_company_id)]",
+        # FIXME company_id is not a field on account.account ?
+        # domain="[('deprecated', '=', False), ('company_id', '=', current_company_id)]",
+        domain="[('deprecated', '=', False)]",
         help="The account configured here will go through the mapping of the fiscal position.",
     )
     # only if invoice_import_product_id is not set

@@ -42,7 +42,7 @@ class AccountInvoiceImport(models.TransientModel):
         """This method must be inherited by additional modules with
         the same kind of logic as the account_statement_import_*
         modules"""
-        xml_files_dict = self.env["pdf.helper"].pdf_get_xml_files(file_data)
+        xml_files_dict = self.env["pdf.xml.tool"].pdf_get_xml_files(file_data)
         for xml_filename, xml_root in xml_files_dict.items():
             logger.info("Trying to parse XML file %s", xml_filename)
             parsed_inv = self.parse_xml_invoice(xml_root, company)
@@ -219,10 +219,11 @@ class AccountInvoiceImport(models.TransientModel):
             vals["journal_id"] = import_config["journal"].id
         elif parsed_inv.get("journal"):
             journal = self.env["business.document.import"]._match_journal(
+                # FIXME
                 parsed_inv["journal"],
                 parsed_inv["chatter_msg"],
-                company=import_config["company"],
-                raise_exception=False,
+                # company=import_config["company"],
+                # raise_exception=False,
             )
             if (
                 parsed_inv["type"] in ("in_invoice", "in_refund")
@@ -312,7 +313,7 @@ class AccountInvoiceImport(models.TransientModel):
                 parsed_inv["currency"],
                 parsed_inv["chatter_msg"],
                 import_config["company"],
-                raise_exception=False,
+                # raise_exception=False,
             )
             vals["currency_id"] = currency.id
         self._prepare_create_invoice_journal(parsed_inv, import_config, vals)
@@ -354,6 +355,7 @@ class AccountInvoiceImport(models.TransientModel):
         # For the moment, we only take into account the 'price_include'
         # option of the first tax
         taxes = self.env["account.tax"]
+        account = self.env["account.account"]
         if import_config.get("product"):
             product = import_config["product"]
             il_vals["product_id"] = product.id
@@ -378,12 +380,13 @@ class AccountInvoiceImport(models.TransientModel):
         if fp:
             account = fp.map_account(account)
             taxes = fp.map_tax(taxes)
-        il_vals.update(
-            {
-                "account_id": account.id,
-                "tax_ids": [Command.set(taxes.ids)],
-            }
-        )
+        if account:
+            il_vals.update(
+                {
+                    "account_id": account.id,
+                    "tax_ids": [Command.set(taxes.ids)],
+                }
+            )
         if taxes and taxes[0].price_include:
             il_vals["price_unit"] = parsed_inv.get("amount_total")
         else:
@@ -409,7 +412,7 @@ class AccountInvoiceImport(models.TransientModel):
                     line["product"],
                     parsed_inv["chatter_msg"],
                     seller=partner,
-                    raise_exception=False,
+                    # raise_exception=False,
                 )
             if not product and import_config.get("product"):
                 product = import_config["product"]
@@ -436,7 +439,7 @@ class AccountInvoiceImport(models.TransientModel):
                 line.get("uom"),
                 parsed_inv["chatter_msg"],
                 product=product,
-                raise_exception=False,
+                # raise_exception=False,
             )
 
             il_vals = {
@@ -512,9 +515,14 @@ class AccountInvoiceImport(models.TransientModel):
             import_config["account"] = journal.default_account_id
         if not import_config.get("account"):
             import_config["account"] = (
-                self.env["ir.property"]
-                .with_company(import_config["company"].id)
-                ._get("property_account_income_categ_id", "account.account")
+                self.env["ir.default"]._get(
+                    "product.category",
+                    "property_account_income_categ_id",
+                    company_id=import_config["company"].id,
+                )
+                #     self.env["ir.property"]
+                #     .with_company(import_config["company"].id)
+                #     ._get("property_account_income_categ_id", "account.account")
             )
         if import_config.get("product"):
             import_config["product"] = import_config["product"].with_company(
@@ -530,11 +538,12 @@ class AccountInvoiceImport(models.TransientModel):
                 lambda x: x.company_id.id == import_config["company"].id
                 and x.type_tax_use == type_tax_use
             )
-        if (
-            import_config["account"]
-            and import_config["account"].company_id.id != import_config["company"].id
-        ):
-            import_config["account"] = False
+        # FIXME there is no company_id on account anymore !
+        # if (
+        # import_config["account"]
+        # and import_config["account"].company_id.id != import_config["company"].id
+        # ):
+        # import_config["account"] = False
         # set 'start_end_dates_installed' if the OCA module account_invoice_start_end_dates
         # from https://github.com/OCA/account-closing is installed
         line_model = self.env["account.move.line"]
@@ -603,7 +612,9 @@ class AccountInvoiceImport(models.TransientModel):
             parsed_inv["currency_rec"] = self.env[
                 "business.document.import"
             ]._match_currency(
-                parsed_inv.get("currency"), [], company=company, raise_exception=False
+                # parsed_inv.get("currency"), [], company=company, raise_exception=False
+                parsed_inv.get("currency", {}),
+                parsed_inv["chatter_msg"],
             )
         # Rounding totals
         self._pre_process_parsed_inv_rounding(parsed_inv, company)
@@ -657,7 +668,7 @@ class AccountInvoiceImport(models.TransientModel):
                 parsed_inv["company"],
                 parsed_inv["chatter_msg"],
                 company,
-                raise_exception=True,
+                # raise_exception=True,
             )
         return parsed_inv
 
@@ -743,7 +754,7 @@ class AccountInvoiceImport(models.TransientModel):
                 partner = self.env["business.document.import"]._match_partner(
                     parsed_inv["partner"],
                     parsed_inv["chatter_msg"],
-                    raise_exception=False,
+                    # raise_exception=False,
                 )
                 if partner:
                     # To speed-up next match

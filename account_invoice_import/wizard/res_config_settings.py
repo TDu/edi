@@ -11,14 +11,14 @@ class AccountConfigSettings(models.TransientModel):
     adjustment_credit_account_id = fields.Many2one(
         related="company_id.adjustment_credit_account_id",
         readonly=False,
-        domain="[('deprecated', '=', False), ('company_id', '=', company_id), "
-        "('account_type', '=like', 'income%')]",
+        # domain="[('deprecated', '=', False), ('company_id', '=', company_id), "
+        domain="[('deprecated', '=', False), " "('account_type', '=like', 'income%')]",
     )
     adjustment_debit_account_id = fields.Many2one(
         related="company_id.adjustment_debit_account_id",
         readonly=False,
-        domain="[('deprecated', '=', False), ('company_id', '=', company_id), "
-        "('account_type', '=like', 'expense%')]",
+        # domain="[('deprecated', '=', False), ('company_id', '=', company_id), "
+        domain="[('deprecated', '=', False), " "('account_type', '=like', 'expense%')]",
     )
     invoice_import_email = fields.Char(
         related="company_id.invoice_import_email", readonly=False

@@ -10,11 +10,11 @@ class ResCompany(models.Model):
 
     adjustment_credit_account_id = fields.Many2one(
         "account.account",
-        check_company=True,
+        # check_company=True,
     )
     adjustment_debit_account_id = fields.Many2one(
         "account.account",
-        check_company=True,
+        # check_company=True,
     )
     invoice_import_email = fields.Char(
         "Mail Gateway: Destination E-mail",
